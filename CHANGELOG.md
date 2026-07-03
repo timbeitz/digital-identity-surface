@@ -6,6 +6,32 @@ Format: [Semantic Versioning](https://semver.org/) with git refs for recovery.
 
 ---
 
+## [v0.3] - 2026-07-03
+
+**New Utilitarian v-next — design system + grounded content**
+
+First launch-quality version. Promotes the design to the shared baseline for the
+public-identity suite (see the design-direction provenance note in the NEXUS
+website-buildout lane).
+
+### Added
+- Type-as-hero home (warm-grey NU tokens, dark default) shipped from the reskin branch
+- Sans / serif-italic type contrast (editorial tagline), toward the dylangarner reference
+- Sections: Experience, Select clients, Publications (linked to DOIs), Teaching, Awards —
+  all regrounded in `data/career/resumes/Unabridged Resume.md`
+- Sun/moon theme toggle matching the Shipyard studio chrome
+- Harvest-resistant email (base64 + JS-assembled `mailto`, no address in source)
+- Sticky header; proper flex sticky-footer; colophon as a no-reflow popover carrying
+  location, live clock, and copyright
+
+### Changed
+- Experience presentation from a 4-column table to clean company-led blocks
+- Nav: uppercase, sized below body, external-link arrows on outbound items
+- Removed precise lat/long (privacy); removed Skills/Education (not a resume)
+
+### Hidden (pending)
+- Cross-venture nav links (shipyard, restance) gated off until those sites are live
+
 ## [v0.2.1] - 2026-01-21
 
 **Colophon easter egg**

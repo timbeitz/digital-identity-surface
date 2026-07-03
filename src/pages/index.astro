@@ -21,11 +21,6 @@ const roles = ["Creative Technologist", "Creative Director", "Systems Architect"
           {roles.map((r) => <span class="hero-role">/ {r}</span>)}
         </div>
       </div>
-      <div class="hero-meta">
-        <span class="mono meta-coords">39.9526°N · 75.1652°W</span>
-        <time id="clock" class="mono meta-clock">--:--:--</time>
-        <span class="mono meta-copy">© 2026 Tim Beitz</span>
-      </div>
     </div>
   </section>
 
@@ -36,42 +31,58 @@ const roles = ["Creative Technologist", "Creative Director", "Systems Architect"
 
   <section class="experience">
     <div class="eyebrow exp-label">Experience</div>
-    <table>
-      <tbody>
-        {resume.experience.map((job) => (
-          <tr>
-            <td class="role">{job.role}</td>
-            <td class="hide-mobile type mono">{job.type}</td>
-            <td class="company">{job.company}</td>
-            <td class="mono years">{job.years}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ul class="exp-list">
+      {resume.experience.map((job) => (
+        <li class="exp-item">
+          <span class="exp-company">{job.company}</span>
+          <span class="exp-role">{job.role}</span>
+          <span class="exp-years mono">{job.years}</span>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <section class="details">
-    <div class="detail-row">
-      <div class="detail-label mono">Skills</div>
-      <div class="detail-content">{resume.skills.join(", ")}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label mono">Education</div>
-      <div class="detail-content">{resume.education.degree}, {resume.education.school}</div>
-    </div>
-    <div class="detail-row">
-      <div class="detail-label mono">Contact</div>
-      <div class="detail-content contact-links">
-        <a href={`mailto:${resume.contact.email}`}>{resume.contact.email}</a>
-        <a href={`https://${resume.contact.linkedin}`} target="_blank" rel="noopener">{resume.contact.linkedin}</a>
-      </div>
-    </div>
+  <section class="clients">
+    <div class="eyebrow exp-label">Select clients</div>
+    <ul class="client-list">
+      {resume.selectClients.map((c) => <li>{c}</li>)}
+    </ul>
+  </section>
+
+  <section class="publications">
+    <div class="eyebrow exp-label">Publications</div>
+    <ul class="pub-list">
+      {resume.publications.map((p) => (
+        <li class="pub-item">
+          <a class="pub-link" href={p.url} target="_blank" rel="noopener">
+            <span class="pub-title">{p.title}</span>
+            <span class="pub-meta mono">{p.venue} · {p.detail} · {p.year} ↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="teaching">
+    <div class="eyebrow exp-label">Teaching</div>
+    <ul class="client-list">
+      {resume.teaching.map((t) => (
+        <li>{t.org} — {t.role}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="awards">
+    <div class="eyebrow exp-label">Awards</div>
+    <ul class="client-list">
+      {resume.awards.map((a) => <li>{a}</li>)}
+    </ul>
   </section>
 
   <style>
     /* ── Hero ───────────────────────────────────────── */
     .hero {
-      min-height: 62vh;
+      min-height: 42vh;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -120,30 +131,6 @@ const roles = ["Creative Technologist", "Creative Director", "Systems Architect"
       color: var(--fg-mid);
     }
 
-    .hero-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.4rem;
-      padding-bottom: 0.4rem;
-      opacity: 0;
-      animation: fade 0.8s ease 0.7s forwards;
-    }
-
-    .meta-coords,
-    .meta-copy {
-      font-size: var(--fs-meta);
-      color: var(--muted);
-      letter-spacing: 0.06em;
-    }
-
-    .meta-clock {
-      font-size: 1.1rem;
-      color: var(--fg-mid);
-      letter-spacing: 0.04em;
-      font-variant-numeric: tabular-nums;
-    }
-
     @keyframes rise {
       to { opacity: 1; transform: translateY(0); }
     }
@@ -164,115 +151,130 @@ const roles = ["Creative Technologist", "Creative Director", "Systems Architect"
       font-size: var(--fs-lede);
       line-height: 1.55;
       font-weight: 300;
+      text-wrap: pretty; /* tame the rag — avoid orphans/awkward short lines */
+    }
+
+    .bio {
+      text-wrap: pretty;
     }
 
     .tagline {
       color: var(--fg) !important;
+      font-family: var(--font-serif);
+      font-style: italic;
       font-weight: 400;
-      font-size: var(--fs-body);
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      margin-top: var(--sp-s);
     }
 
     /* ── Experience ─────────────────────────────────── */
     .exp-label {
-      margin-bottom: 12px;
+      margin-bottom: 20px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .exp-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 22px;
     }
 
-    td {
-      text-align: left;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
+    /* Company leads, role beneath, years to the right — LinkedIn-structural,
+       stacked so no confusing cross-row grouping. */
+    .exp-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 24px;
+      align-items: baseline;
+    }
+
+    .exp-company {
+      grid-column: 1;
+      color: var(--fg);
+      font-size: var(--fs-lede);
+      font-weight: 400;
+    }
+
+    .exp-role {
+      grid-column: 1;
+      grid-row: 2;
+      color: var(--fg-mid);
       font-size: var(--fs-body);
     }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .company {
-      color: var(--fg);
-    }
-
-    .role {
-      color: var(--fg);
-    }
-
-    .type {
-      color: var(--muted);
-      font-size: var(--fs-label);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .years {
+    .exp-years {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
       text-align: right;
       color: var(--muted);
       font-size: var(--fs-meta);
     }
 
-    /* ── Details ────────────────────────────────────── */
-    .details {
-      display: grid;
-      gap: 16px;
+    /* ── Select clients ─────────────────────────────── */
+    .clients .exp-label {
+      margin-bottom: 12px;
     }
 
-    .detail-row {
-      display: grid;
-      grid-template-columns: 120px 1fr;
-      gap: 16px;
-      font-size: var(--fs-body);
+    .client-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
     }
 
-    .detail-label {
-      font-size: var(--fs-label);
-      text-transform: uppercase;
-      letter-spacing: var(--tracking-label);
-      color: var(--muted);
-      padding-top: 3px;
-    }
-
-    .detail-content {
+    .client-list li {
+      font-size: var(--fs-lede);
+      font-weight: 300;
       color: var(--fg-mid);
+      line-height: 1.7;
     }
 
-    .contact-links {
-      display: flex;
+    /* ── Publications ───────────────────────────────── */
+    .pub-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
       gap: 20px;
     }
 
-    .contact-links a {
-      font-family: var(--mono);
+    .pub-item {
+      max-width: 68ch;
+    }
+
+    .pub-link {
+      display: grid;
+      gap: 5px;
+    }
+
+    .pub-link:hover {
+      text-decoration: none;
+    }
+
+    .pub-link:hover .pub-title {
+      color: var(--accent);
+    }
+
+    .pub-title {
+      color: var(--fg);
+      font-size: var(--fs-body);
+      line-height: 1.4;
+      text-wrap: pretty;
+      transition: color 0.15s;
+    }
+
+    .pub-meta {
+      color: var(--muted);
       font-size: var(--fs-meta);
     }
 
     @media (max-width: 600px) {
-      .hide-mobile { display: none; }
       .hero-identity { flex-direction: column; align-items: flex-start; gap: 1.6rem; }
       .hero-bottom { flex-direction: column; align-items: flex-start; gap: var(--sp-m); }
-      .hero-meta { align-items: flex-start; }
-      .detail-row { grid-template-columns: 1fr; gap: 4px; }
-      .contact-links { flex-direction: column; gap: 8px; }
     }
   </style>
 
-  <script>
-    const clockEl = document.getElementById("clock");
-    if (clockEl) {
-      const tick = () => {
-        clockEl.textContent = new Intl.DateTimeFormat("en-US", {
-          timeZone: "America/New_York",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        }).format(new Date());
-      };
-      tick();
-      setInterval(tick, 1000);
-    }
-  </script>
 </BaseLayout>

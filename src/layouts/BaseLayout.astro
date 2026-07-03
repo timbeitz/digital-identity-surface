@@ -3,6 +3,15 @@ const {
   title = "timbeitz.com",
   description = "Tim Beitz — product, brand, and research work.",
 } = Astro.props;
+
+// Cross-venture nav links — part of the public-identity suite. HIDDEN until the
+// shipyard + restance sites are live with confirmed public domains. Flip
+// showCrossVentureLinks to true and set real hrefs to publish them.
+const showCrossVentureLinks = false;
+const crossVentureLinks = [
+  { label: "shipyard", href: "https://shipyardbuilt.com" }, // domain pending
+  { label: "restance", href: "https://restance.com" }, // domain pending
+];
 ---
 
 <!doctype html>
@@ -38,6 +47,10 @@ const {
         --accent: #d4c9a8;
 
         --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        /* Display serif for the sans/serif-italic type contrast (editorial accent).
+           System-serif stack — degrades to Georgia; a self-hosted display serif
+           is the next font-lock lever (see design-direction provenance note). */
+        --font-serif: "Hoefler Text", "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
         --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, "Courier New", monospace;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
         --gutter: 24px;
@@ -108,21 +121,28 @@ const {
       }
 
       .page {
-        padding: 0 0 60px;
+        padding: 0;
       }
 
       .container {
         width: 100%;
         margin: 0 auto;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
       }
 
       .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 24px;
         align-items: center;
         border-bottom: 1px solid var(--line);
         padding: 18px var(--gutter);
+        background: var(--bg-0);
       }
 
       .brand {
@@ -140,9 +160,18 @@ const {
         display: flex;
         gap: 18px;
         align-items: center;
-        font-size: var(--fs-body);
+        font-size: calc(var(--fs-body) - 2px); /* smaller than body */
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
         line-height: 1;
         color: var(--muted);
+      }
+
+      /* External-link arrow on outbound nav items — matches the publications ↗. */
+      .nav-ext::after {
+        content: "↗";
+        margin-left: 0.2em;
+        font-size: 0.9em;
       }
 
       .nav a {
@@ -172,33 +201,49 @@ const {
         height: 16px;
       }
 
-      /* Diagonal split toggle — one half ink, one half page; inverts on flip. */
+      /* Sun/moon toggle — matches the Shipyard studio chrome. Icon swaps by theme. */
       .theme-toggle {
-        width: 15px;
-        height: 15px;
+        width: 30px;
+        height: 30px;
         padding: 0;
-        border: 1px solid var(--fg);
+        border: 1px solid var(--line-soft);
         border-radius: 50%;
-        background: linear-gradient(135deg, var(--fg) 0 50%, var(--bg) 50% 100%);
+        background: none;
+        color: var(--muted);
         cursor: pointer;
-        display: inline-block;
-        vertical-align: middle;
+        display: grid;
+        place-items: center;
+        transition: color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
       }
 
       .theme-toggle:hover {
+        color: var(--fg);
         border-color: var(--muted);
       }
 
+      .theme-toggle svg {
+        width: 14px;
+        height: 14px;
+        grid-area: 1 / 1; /* stack both icons in one cell; CSS reveals one */
+      }
+
+      /* Show the celestial body for the CURRENT theme: moon in dark, sun in light. */
+      .icon-sun { display: none; }
+      .icon-moon { display: block; }
+      :root[data-theme="light"] .icon-sun { display: block; }
+      :root[data-theme="light"] .icon-moon { display: none; }
+
       main {
+        flex: 1 0 auto;
         display: grid;
-        gap: 40px;
-        padding: 24px var(--gutter) 0;
+        gap: 56px;
+        padding: 40px var(--gutter) 0;
       }
 
       footer {
-        margin-top: 40px;
+        margin-top: 56px;
         border-top: 1px solid var(--line);
-        padding: 14px var(--gutter) 0;
+        padding: 14px var(--gutter);
         display: flex;
         gap: 16px;
         flex-wrap: wrap;
@@ -209,11 +254,25 @@ const {
         letter-spacing: var(--tracking-label);
         color: var(--muted);
         font-family: var(--mono);
+        background: var(--bg-0);
       }
 
-      footer .email {
-        text-transform: none;
+      .footer-contact {
+        display: flex;
+        gap: 16px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+
+      footer .email,
+      footer .social {
+        text-transform: uppercase;
         letter-spacing: 0.04em;
+      }
+
+      footer .email:hover,
+      footer .social:hover {
+        color: var(--fg);
       }
 
       .colophon summary {
@@ -231,12 +290,26 @@ const {
         display: none;
       }
 
+      .colophon {
+        position: relative;
+      }
+
+      /* Popover above the trigger — reveal without reflowing the footer. */
       .colophon-content {
-        margin-top: 10px;
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 12px);
+        z-index: 30;
         display: grid;
         gap: 6px;
+        width: max-content;
+        max-width: 300px;
+        text-align: right;
         text-transform: none;
         letter-spacing: 0.04em;
+        padding: 12px 14px;
+        background: var(--bg-1);
+        border: 1px solid var(--line-soft);
       }
 
       .colophon-content p {
@@ -276,7 +349,7 @@ const {
           --gutter: 48px;
         }
         .page {
-          padding-bottom: 70px;
+          padding-bottom: 0;
         }
       }
 
@@ -306,27 +379,37 @@ const {
         <header class="site-header">
           <a class="brand" href="/">timbeitz.com</a>
           <nav class="nav">
-            <a href="/work">work</a>
-            <a class="nav-icon" href="mailto:timbeitz@gmail.com" aria-label="Email Tim">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="M3 7l9 6 9-6" />
+            <a href="/work">selected work</a>
+            {showCrossVentureLinks &&
+              crossVentureLinks.map((l) => (
+                <a class="nav-ext" href={l.href} target="_blank" rel="noopener">{l.label}</a>
+              ))}
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               </svg>
-            </a>
-            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" />
+              </svg>
+            </button>
           </nav>
         </header>
         <main>
           <slot />
         </main>
         <footer>
-          <a class="email" href="mailto:timbeitz@gmail.com">timbeitz@gmail.com</a>
+          <div class="footer-contact">
+            <a class="email" data-email="dGltYmVpdHpAZ21haWwuY29t" href="#" rel="nofollow noopener" aria-label="Email Tim">Email</a>
+            <a class="social" href="https://www.linkedin.com/in/timbeitz" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
           <details class="colophon">
             <summary>Colophon</summary>
             <div class="colophon-content">
-              <p>Made in Philadelphia.</p>
+              <p class="mono colo-place">Philadelphia · <time id="clock">--:--:--</time></p>
               <p>Built with Astro and vanilla CSS, grounded in a corpus-defined type system.</p>
               <p>Set in Helvetica Neue &amp; SF Mono. Hosted on Vercel.</p>
+              <p class="colo-copy">© 2026 Tim Beitz</p>
             </div>
           </details>
         </footer>
@@ -362,6 +445,32 @@ const {
           localStorage.setItem(storageKey, next);
           updateToggle(next);
         });
+      }
+
+      // De-obfuscate email at runtime so the plaintext address and mailto:
+      // never sit in the served HTML (harvest-resistant on a static site).
+      document.querySelectorAll("a.email[data-email]").forEach((el) => {
+        try {
+          const addr = atob(el.getAttribute("data-email"));
+          el.setAttribute("href", "mailto:" + addr);
+          // href only — visible text stays "Email" so the address is never on-page.
+        } catch (e) {}
+      });
+
+      // Live local time in the colophon.
+      const clockEl = document.getElementById("clock");
+      if (clockEl) {
+        const tick = () => {
+          clockEl.textContent = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          }).format(new Date());
+        };
+        tick();
+        setInterval(tick, 1000);
       }
     </script>
   </body>

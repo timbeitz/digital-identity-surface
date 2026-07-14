@@ -1,4 +1,6 @@
 ---
+import Analytics from '@vercel/analytics/astro';
+
 const {
   title = "timbeitz.com",
   description = "Tim Beitz — product, brand, and research work.",
@@ -23,6 +25,7 @@ const crossVentureLinks = [
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Analytics />
     <style is:global>
       /* ──────────────────────────────────────────────────────────────
          New Utilitarian foundation — tokens carried forward from
